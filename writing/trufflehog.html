@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>TruffleHog: Scanning Code Repositories for Exposed Secrets · Kevin Rodas</title>
+<meta name="description" content="How entropy analysis and verified detectors find hard-coded credentials, API keys and tokens in Git history.">
+<link rel="canonical" href="https://rkevinrodas.github.io/writing/trufflehog.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TruffleHog: Scanning Code Repositories for Exposed Secrets · Kevin Rodas">
+<meta property="og:description" content="How entropy analysis and verified detectors find hard-coded credentials, API keys and tokens in Git history.">
+<meta property="og:url" content="https://rkevinrodas.github.io/writing/trufflehog.html">
+<meta property="og:image" content="https://rkevinrodas.github.io/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../" aria-label="Kevin Rodas, home">KR<span class="dot">.</span></a>
+  <div class="nav-links">
+    <a class="name" href="../">Kevin Rodas</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../writing/" aria-current="page">Writing</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../projects.html">Projects</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../archive.html">Archive</a>
+  </div>
+</nav>
+<main id="main">
+<article class="article">
+<a class="back" href="./">← All writing</a>
+<p class="label">Writing / Secret Scanning · AppSec · Tools</p>
+<h1 class="display sm">TruffleHog: Scanning Code Repositories for Exposed Secrets</h1>
+<div class="byline"><span>Kevin Rodas · May 12, 2026 · 7 min read</span></div>
+<div class="prose">
+
+          <p>
+            One of the most common (and most preventable) security failures in modern
+            software development is the accidental exposure of secrets in source code.
+            API keys, database passwords, OAuth tokens, and private certificates get
+            committed to repositories every day, often buried deep in commit history long
+            after a developer assumes they're gone. <strong>TruffleHog</strong> was built
+            specifically to find them.
+          </p>
+
+          <p>
+            Originally a Python script and now a mature Go-based CLI tool maintained by
+            Truffle Security, TruffleHog scans Git repositories (and increasingly other
+            sources) for two types of signals: <strong>high-entropy strings</strong> that
+            statistically resemble secrets, and <strong>known credential patterns</strong>
+            matched against a library of over 700 verified detectors. The result is a tool
+            that catches what grep misses and validates findings before surfacing them.
+          </p>
+
+          
+          <h2 id="how-it-works">How TruffleHog Works</h2>
+
+          <p>
+            TruffleHog operates on two complementary detection strategies that work in tandem
+            to maximize coverage while minimizing noise.
+          </p>
+
+          <h3>Entropy Analysis</h3>
+          <p>
+            Shannon entropy measures the randomness of a string. Human-readable text has low
+            entropy: predictable patterns, common words. Secrets like API keys, JWTs, and
+            cryptographic tokens are deliberately random, so they have high entropy. TruffleHog
+            calculates entropy across strings found in diffs and flags those that exceed a
+            configured threshold, surfacing candidates that pattern matching alone would miss.
+          </p>
+
+          <h3>Verified Credential Detectors</h3>
+          <p>
+            Where entropy catches unknowns, TruffleHog's detector library catches knowns.
+            It ships with over 700 detectors that recognize the structural patterns of specific
+            credential types: AWS access keys, GitHub personal access tokens, Stripe API keys,
+            Slack webhooks, Twilio auth tokens, and hundreds more. Critically, many detectors
+            don't just match the pattern: they <strong>actively verify</strong> the credential
+            against the provider's API to confirm it's live before reporting it. This dramatically
+            reduces false positives.
+          </p>
+
+          <blockquote>
+            A verified finding means TruffleHog contacted the API and confirmed the credential
+            is valid and active, not just that a string looked like a key. That distinction
+            matters enormously when triaging at scale.
+          </blockquote>
+
+          
+          <h2 id="installation">Installation</h2>
+
+          <p>TruffleHog v3 is distributed as a standalone binary. The cleanest install options:</p>
+
+          <pre><code># macOS via Homebrew
+brew install trufflehog
+
+# Linux: direct binary install
+curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh \
+  | sh -s -- -b /usr/local/bin
+
+# Docker (no install required)
+docker pull trufflesecurity/trufflehog:latest
+
+# Go (build from source)
+go install github.com/trufflesecurity/trufflehog/v3@latest</code></pre>
+
+          <p>Verify the install:</p>
+
+          <pre><code>trufflehog --version</code></pre>
+
+          
+          <h2 id="basic-usage">Basic Usage</h2>
+
+          <p>
+            TruffleHog v3 uses a subcommand structure organized by source type. The most
+            common target is a Git repository, either local or remote.
+          </p>
+
+          <h3>Scan a remote GitHub repository</h3>
+          <pre><code># Scan the entire commit history of a public repo
+trufflehog git https://github.com/org/repo
+
+# Scan only the most recent commit (faster, good for CI)
+trufflehog git https://github.com/org/repo --only-verified --since-commit HEAD~1
+
+# Scan with JSON output for downstream processing
+trufflehog git https://github.com/org/repo --json</code></pre>
+
+          <h3>Scan a local repository</h3>
+          <pre><code># Point at a local path
+trufflehog git file:///path/to/local/repo
+
+# Scan from a specific branch
+trufflehog git file:///path/to/local/repo --branch main</code></pre>
+
+          <h3>Scan only verified findings</h3>
+          <pre><code># --only-verified filters out unconfirmed matches
+# Use this flag to cut noise in large repos
+trufflehog git https://github.com/org/repo --only-verified</code></pre>
+
+          
+          <h2 id="scanning-sources">Scanning Beyond Git</h2>
+
+          <p>
+            TruffleHog v3 expanded well beyond Git repositories. It can scan virtually any
+            surface where secrets might land: cloud storage, CI pipelines, container images,
+            and more.
+          </p>
+
+          <h3>GitHub: entire organization</h3>
+          <pre><code># Scan every repo in a GitHub org (requires token)
+trufflehog github --org=your-org-name \
+  --token=ghp_yourGitHubToken \
+  --only-verified</code></pre>
+
+          <h3>AWS S3</h3>
+          <pre><code># Scan an S3 bucket for secrets in stored files
+trufflehog s3 --bucket=your-bucket-name</code></pre>
+
+          <h3>Docker images</h3>
+          <pre><code># Scan a container image layer by layer
+trufflehog docker --image=python:3.11-slim</code></pre>
+
+          <h3>Filesystem</h3>
+          <pre><code># Recursively scan a local directory
+trufflehog filesystem /path/to/directory --only-verified</code></pre>
+
+          <h3>CI/CD: GitHub Actions example</h3>
+          <pre><code>name: Secret Scan
+
+on: [push, pull_request]
+
+jobs:
+  trufflehog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # full history required
+
+      - name: Run TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --only-verified</code></pre>
+
+          
+          <h2 id="reading-output">Reading the Output</h2>
+
+          <p>
+            A TruffleHog finding includes everything you need to triage and remediate:
+          </p>
+
+          <pre><code>Found verified result 🐷🔑
+Detector Type: AWS
+Decoder Type: PLAIN
+Raw: AKIAIOSFODNN7EXAMPLE
+Commit: 4a3f9c1d...
+File: config/deploy.rb
+Line: 14
+Author: developer@example.com
+Date: 2024-11-03 09:12:44
+Repository: https://github.com/org/repo</code></pre>
+
+          <p>Key fields to act on immediately:</p>
+
+          <ul>
+            <li><strong>Detector Type</strong>: identifies the credential provider (AWS, GitHub, Stripe, etc.)</li>
+            <li><strong>Raw</strong>: the actual secret string found</li>
+            <li><strong>Commit + File + Line</strong>: exact location in history, even if deleted from HEAD</li>
+            <li><strong>Author + Date</strong>: attribution for incident response and notification</li>
+          </ul>
+
+          <blockquote>
+            A secret found in a deleted commit is still exposed. Git history is public on public
+            repos. Rotate the credential immediately: removing the commit is secondary.
+          </blockquote>
+
+          
+          <h2 id="remediation">Remediation Workflow</h2>
+
+          <p>
+            When TruffleHog surfaces a verified finding, speed matters. The credential is
+            likely already indexed by scanners if the repo is public. Follow this sequence:
+          </p>
+
+          <ol>
+            <li><strong>Rotate the credential immediately</strong>: revoke and reissue via the provider's console before doing anything else. Don't wait to confirm exposure.</li>
+            <li><strong>Audit access logs</strong>: check the provider's access logs for the period since the commit date. Look for unrecognized IPs, unexpected API calls, or anomalous usage patterns.</li>
+            <li><strong>Rewrite Git history (if necessary)</strong>: use <code>git filter-repo</code> or BFG Repo Cleaner to remove the secret from history, then force-push. Note: this rewrites SHA hashes and disrupts collaborators.</li>
+            <li><strong>Move secrets to a secrets manager</strong>: replace hard-coded values with references to AWS Secrets Manager, HashiCorp Vault, GitHub Actions secrets, or similar. Hard-coded secrets are the root cause; solve that permanently.</li>
+            <li><strong>Add TruffleHog to your CI pipeline</strong>: prevent recurrence by scanning every pull request before merge.</li>
+          </ol>
+
+          <h3>Clean history with git filter-repo</h3>
+          <pre><code># Install git-filter-repo
+pip install git-filter-repo
+
+# Remove a specific file containing the secret from all history
+git filter-repo --path config/deploy.rb --invert-paths
+
+# Or replace the literal secret string everywhere in history
+git filter-repo --replace-text expressions.txt
+# expressions.txt format:
+# AKIAIOSFODNN7EXAMPLE==>REDACTED</code></pre>
+
+          
+          <h2 id="blue-team">Blue Team Applications</h2>
+
+          <p>
+            Beyond developer tooling, TruffleHog has direct applications in security operations
+            and incident response.
+          </p>
+
+          <h3>Red team / penetration testing</h3>
+          <p>
+            During an engagement, TruffleHog run against a target's public repositories can
+            surface credentials that provide immediate, legitimate access to cloud environments,
+            CI systems, or production APIs, often without any vulnerability exploitation at all.
+            It's one of the first recon steps on any code-heavy target.
+          </p>
+
+          <h3>Insider threat and M&amp;A due diligence</h3>
+          <p>
+            When assessing an acquisition target or conducting an insider threat investigation,
+            scanning internal repositories for exposed credentials reveals both security posture
+            and developer discipline. Widespread hard-coded secrets signal systemic issues with
+            secret hygiene practices.
+          </p>
+
+          <h3>Continuous monitoring</h3>
+          <p>
+            Running TruffleHog on a schedule (daily against all organization repositories) creates a detection layer for secrets that slip through pre-commit hooks or code
+            review. Combine with alerting to a SIEM or Slack channel for immediate notification.
+          </p>
+
+          
+          <h2 id="conclusion">Final Thoughts</h2>
+
+          <p>
+            TruffleHog sits at a rare intersection: it's useful to developers as a pre-commit
+            safeguard, to AppSec teams as a pipeline gate, and to security analysts as an
+            offensive recon and defensive monitoring tool. The verified detector library means
+            findings are actionable, not theoretical: when TruffleHog says a credential is
+            live, it has already confirmed it.
+          </p>
+
+          <p>
+            If your organization doesn't have secret scanning in CI today, TruffleHog's GitHub
+            Actions integration is a zero-infrastructure starting point. Add the workflow file,
+            enable <code>--only-verified</code>, and you have a meaningful control running on
+            every pull request within minutes.
+          </p>
+
+          <p>
+            For deeper reading, the official documentation and detector registry are at
+            <a href="https://github.com/trufflesecurity/trufflehog" target="_blank" rel="noopener noreferrer">
+            github.com/trufflesecurity/trufflehog</a>.
+          </p>
+
+        </div>
+</article>
+</main>
+<footer class="site-foot">
+  <span>Kevin Rodas · San Francisco, CA · Updated November 2026</span>
+  <nav aria-label="Elsewhere">
+    <a href="../colophon.html">Colophon</a>
+    <a href="mailto:rkevincareer@gmail.com">Email ↗</a>
+    <a href="https://www.linkedin.com/in/kerodas/">LinkedIn ↗</a>
+    <a href="https://github.com/rkevinrodas">GitHub ↗</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>

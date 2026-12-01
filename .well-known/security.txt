@@ -1,0 +1,4 @@
+Contact: https://github.com/rkevinrodas
+Expires: 2027-11-30T00:00:00.000Z
+Preferred-Languages: en, es
+Canonical: https://rkevinrodas.github.io/.well-known/security.txt

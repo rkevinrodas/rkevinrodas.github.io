@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Abstract illustration for PuentesSF: a single arch connecting two groups of points over calm lines">
+<rect width="1200" height="750" fill="#F1EEE6"/>
+<g transform="translate(0,-45)">
+<path d="M 170 470 Q 600 40 1030 470" fill="none" stroke="#2F5BB7" stroke-width="10" stroke-linecap="round"/>
+<line x1="120" y1="470" x2="1080" y2="470" stroke="#141413" stroke-width="3" stroke-linecap="round"/>
+<line x1="160" y1="530" x2="520" y2="530" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="600" y1="530" x2="1040" y2="530" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="230" y1="575" x2="900" y2="575" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="980" y1="575" x2="1060" y2="575" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="320" y1="620" x2="760" y2="620" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="820" y1="620" x2="980" y2="620" stroke="#C9C4B5" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="150" cy="430" r="11" fill="#141413"/>
+<circle cx="185" cy="410" r="8" fill="#9DB2E0"/>
+<circle cx="120" cy="405" r="7" fill="#9A958A"/>
+<circle cx="205" cy="440" r="6" fill="#2F5BB7"/>
+<circle cx="160" cy="385" r="5" fill="#9A958A"/>
+<circle cx="1050" cy="430" r="11" fill="#2F5BB7"/>
+<circle cx="1015" cy="410" r="8" fill="#9DB2E0"/>
+<circle cx="1080" cy="405" r="7" fill="#141413"/>
+<circle cx="995" cy="440" r="6" fill="#9A958A"/>
+<circle cx="1040" cy="385" r="5" fill="#9DB2E0"/>
+<circle cx="428" cy="289" r="9" fill="#FAF9F5" stroke="#2F5BB7" stroke-width="3"/>
+<circle cx="600" cy="255" r="9" fill="#FAF9F5" stroke="#2F5BB7" stroke-width="3"/>
+<circle cx="772" cy="289" r="9" fill="#FAF9F5" stroke="#2F5BB7" stroke-width="3"/>
+</g>
+</svg>

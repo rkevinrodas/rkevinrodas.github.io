@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<title>5 OSINT Tools Every Security Analyst Should Know · Kevin Rodas</title>
+<meta name="description" content="Five free tools for taking an indicator from a threat report and investigating it further.">
+<link rel="canonical" href="https://rkevinrodas.github.io/writing/osint-tools.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="5 OSINT Tools Every Security Analyst Should Know · Kevin Rodas">
+<meta property="og:description" content="Five free tools for taking an indicator from a threat report and investigating it further.">
+<meta property="og:url" content="https://rkevinrodas.github.io/writing/osint-tools.html">
+<meta property="og:image" content="https://rkevinrodas.github.io/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../" aria-label="Kevin Rodas, home">KR<span class="dot">.</span></a>
+  <div class="nav-links">
+    <a class="name" href="../">Kevin Rodas</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../writing/" aria-current="page">Writing</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../projects.html">Projects</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <a href="../archive.html">Archive</a>
+  </div>
+</nav>
+<main id="main">
+<article class="article">
+<a class="back" href="./">← All writing</a>
+<p class="label">Writing / OSINT · Threat Intel · Tools</p>
+<h1 class="display sm">5 OSINT Tools Every Security Analyst Should Know</h1>
+<div class="byline"><span>Kevin Rodas · March 1, 2026 · 6 min read</span></div>
+<div class="prose">
+
+          <p>Open-source intelligence (OSINT) is one of the highest signal-to-noise
+          disciplines in modern threat research, and it doesn't require a budget.
+          <strong>CyberIntelligence</strong>, my aggregator, pulls threat reporting from open
+          sources into one searchable dashboard. These five tools are the next step: they take an
+          indicator from a report and let you investigate it further.</p>
+
+          
+          <h2 id="shodan">1. Shodan: The Internet's Search Engine</h2>
+          <p>If Google indexes websites, <a href="https://www.shodan.io" target="_blank" rel="noopener noreferrer">Shodan</a>
+          indexes everything else: routers, webcams, industrial control systems, databases,
+          and anything with an open port. It's the fastest way to map an organization's
+          publicly exposed attack surface without sending a single packet yourself.</p>
+
+          <h3>Key use cases</h3>
+          <ul>
+            <li>Discovering exposed services and open ports on a target domain</li>
+            <li>Finding misconfigured databases or unsecured admin panels</li>
+            <li>Tracking infrastructure associated with known threat actor ASNs</li>
+            <li>Monitoring your own org for unintended exposure</li>
+          </ul>
+
+          <h3>Quick start</h3>
+          <pre><code># Apache servers in California
+apache country:"US" state:"California"
+
+# Devices with a specific certificate fingerprint
+ssl.cert.fingerprint:"AA:BB:CC:..."
+
+# Open Elasticsearch instances
+product:"Elastic" port:9200</code></pre>
+
+          <blockquote>Shodan's free tier gives 100 results per query. The API is essential
+          for automation, even the $49/month plan is worth it for regular threat research.</blockquote>
+
+          
+          <h2 id="osint-framework">2. OSINT Framework: Your Research Starting Point</h2>
+          <p><a href="https://osintframework.com" target="_blank" rel="noopener noreferrer">OSINT Framework</a>
+          is a curated, clickable map of hundreds of OSINT resources organized by category.
+          It covers username lookups, email search, domain intelligence, IP geolocation, social
+          media analysis, and more. When you're unsure which tool fits, this is always the first
+          tab to open.</p>
+
+          <ul>
+            <li>Organized by target type: username, email, domain, IP, etc.</li>
+            <li>Updated regularly by the community</li>
+            <li>Free, browser-based: no installation required</li>
+          </ul>
+
+          
+          <h2 id="theharvester">3. theHarvester: Email &amp; Subdomain Recon</h2>
+          <p><a href="https://github.com/laramies/theHarvester" target="_blank" rel="noopener noreferrer">theHarvester</a>
+          is a Python-based passive recon tool for gathering email addresses, subdomains, hosts,
+          and open ports associated with a target domain. It aggregates results from multiple
+          search engines simultaneously.</p>
+
+          <pre><code># Search a domain across all sources
+python3 theHarvester.py -d targetdomain.com -b all
+
+# Quieter recon with specific sources
+python3 theHarvester.py -d targetdomain.com -b google,linkedin,shodan
+
+# Save to XML
+python3 theHarvester.py -d targetdomain.com -b all -f results.xml</code></pre>
+
+          <p>When a domain shows up in a threat report, theHarvester is a quick way to check
+          whether related subdomains or email patterns line up with known indicators.</p>
+
+          
+          <h2 id="maltego">4. Maltego CE: Visual Link Analysis</h2>
+          <p><a href="https://www.maltego.com" target="_blank" rel="noopener noreferrer">Maltego</a>
+          is the industry standard for visual relationship mapping. The Community Edition is free
+          and powerful enough for most analyst use cases. Maltego's transforms query data sources
+          and return entities (people, emails, domains, IPs) mapped as a connected graph.</p>
+
+          <ul>
+            <li>Domain → subdomains → IPs → hosting ASNs</li>
+            <li>Email address → associated accounts → breached credentials</li>
+            <li>Phone number → social profiles → geolocation signals</li>
+            <li>Bitcoin address → transaction graph → associated wallets</li>
+          </ul>
+
+          <blockquote>The CE version limits transforms to 12 results per entity. The commercial
+          license unlocks unlimited results and premium data integrations.</blockquote>
+
+          
+          <h2 id="recon-ng">5. Recon-ng: The Automation Framework</h2>
+          <p><a href="https://github.com/lanmaster53/recon-ng" target="_blank" rel="noopener noreferrer">Recon-ng</a>
+          is a full-featured web reconnaissance framework with a Metasploit-inspired modular interface.
+          It stores results in a local database and generates reports, making it ideal for repeatable,
+          structured OSINT workflows.</p>
+
+          <pre><code># Launch and set up a workspace
+recon-ng
+workspaces create target-investigation
+
+# Install and run a module
+modules install recon/domains-hosts/hackertarget
+modules load recon/domains-hosts/hackertarget
+options set SOURCE targetdomain.com
+run
+
+# Review collected hosts
+show hosts</code></pre>
+
+          <p>Recon-ng is the closest free equivalent to a professional OSINT platform. Once
+          comfortable running individual tools, this is the natural next step toward automated,
+          repeatable pipelines.</p>
+
+          
+          <h2 id="conclusion">Putting It Together</h2>
+          <p>These five tools form a complementary stack: Shodan and theHarvester for surface
+          mapping, OSINT Framework for research direction, Maltego for visual link analysis, and
+          Recon-ng for automation. Together they cover the full lifecycle of an open-source
+          intelligence investigation.</p>
+
+          <p>The <strong>CyberIntelligence aggregator</strong> builds on this by adding a structured
+          ingest layer: pulling from threat feeds, normalizing the data, and surfacing it in a single
+          dashboard. Stay tuned for a post on the architecture.</p>
+
+          <p>Have a tool that deserves a spot here? Reach out on
+          <a href="https://www.linkedin.com/in/kerodas/" target="_blank" rel="noopener noreferrer">LinkedIn</a> or
+          <a href="https://github.com/rkevinrodas" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+
+        </div>
+</article>
+</main>
+<footer class="site-foot">
+  <span>Kevin Rodas · San Francisco, CA · Updated November 2026</span>
+  <nav aria-label="Elsewhere">
+    <a href="../colophon.html">Colophon</a>
+    <a href="mailto:rkevincareer@gmail.com">Email ↗</a>
+    <a href="https://www.linkedin.com/in/kerodas/">LinkedIn ↗</a>
+    <a href="https://github.com/rkevinrodas">GitHub ↗</a>
+  </nav>
+</footer>
+</div>
+</body>
+</html>

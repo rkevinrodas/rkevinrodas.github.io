@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#FAF9F5" stroke="#E3DFD3" stroke-width="1.5"/>
+  <text x="29" y="43" text-anchor="middle" font-family="Newsreader, Georgia, 'Times New Roman', serif" font-size="32" fill="#141413">KR</text>
+  <circle cx="51" cy="40.5" r="3" fill="#2F5BB7"/>
+</svg>

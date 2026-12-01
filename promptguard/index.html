@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptGuard — AI Prompt Security Firewall · Kevin Rodas</title>
+  <meta name="description" content="PromptGuard: a rule-based firewall for LLM prompts. Detects prompt injection, jailbreaks, data exfiltration, and behavioral attack patterns — entirely in your browser.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="css/promptguard.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a href="../index.html" class="nav__logo">KR<em>.</em></a>
+    <ul class="nav__links">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+      <li><a href="../blog/index.html">Blog</a></li>
+    </ul>
+    <div class="nav__right">
+      <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode">
+        <i class="fas fa-moon icon-moon"></i>
+        <i class="fas fa-sun  icon-sun"></i>
+      </button>
+      <button class="nav__burger" id="nav-burger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<div class="nav__drawer" id="nav-drawer">
+  <a href="../index.html">Home</a>
+  <a href="../projects.html" class="active">Projects</a>
+  <a href="../blog/index.html">Blog</a>
+</div>
+
+<!-- PAGE HEADER -->
+<div class="pt-nav" style="padding-bottom:48px">
+  <div class="wrap">
+    <p class="label au d1"><i class="fas fa-shield-halved"></i> Live Demo · Runs Entirely In Your Browser</p>
+    <h1 class="display au d2" style="margin-bottom:18px">PromptGuard<em style="color:var(--blue);font-style:normal">.</em></h1>
+    <p class="subhead au d3" style="max-width:640px">
+      A rule-based firewall for AI prompts. Inspect prompts and model outputs for
+      injection attacks, jailbreaks, data exfiltration, and behavioral attack
+      patterns — with a rules engine you fully control.
+    </p>
+  </div>
+</div>
+
+<!-- APP -->
+<section style="padding-top:0;padding-bottom:120px">
+  <div class="wrap">
+
+    <!-- Tabs -->
+    <div class="pg-tabs au d3" role="tablist">
+      <button class="pg-tab active" data-tab="playground"><i class="fas fa-flask" style="margin-right:7px"></i>Playground</button>
+      <button class="pg-tab" data-tab="rules"><i class="fas fa-list-check" style="margin-right:7px"></i>Rules</button>
+      <button class="pg-tab" data-tab="session"><i class="fas fa-wave-square" style="margin-right:7px"></i>Session Monitor</button>
+      <button class="pg-tab" data-tab="about"><i class="fas fa-circle-info" style="margin-right:7px"></i>How It Works</button>
+    </div>
+
+    <!-- ── PLAYGROUND ─────────────────────────────── -->
+    <div class="pg-panel active" id="panel-playground">
+      <div class="pg-playground">
+
+        <div class="pg-box">
+          <h3><i class="fas fa-keyboard"></i> Test a Prompt</h3>
+          <div class="pg-direction">
+            <button id="dir-input" class="active"><i class="fas fa-arrow-right-to-bracket"></i> User Prompt → Model</button>
+            <button id="dir-output"><i class="fas fa-arrow-right-from-bracket"></i> Model Output → User</button>
+          </div>
+          <textarea id="pg-text" class="pg-input" spellcheck="false"
+            placeholder="Paste a prompt to scan… or load a sample attack below."></textarea>
+          <div class="pg-samples" id="pg-samples"></div>
+          <button class="btn btn--primary" id="pg-scan"><i class="fas fa-shield-halved"></i> Scan Prompt</button>
+        </div>
+
+        <div class="pg-box">
+          <h3><i class="fas fa-magnifying-glass-chart"></i> Detection Results</h3>
+          <div id="pg-results">
+            <div class="pg-empty">
+              <i class="fas fa-shield-halved"></i>
+              Scan a prompt to see verdict, risk score,<br>and every rule that fired.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── RULES ──────────────────────────────────── -->
+    <div class="pg-panel" id="panel-rules">
+      <div class="pg-toolbar">
+        <button class="btn btn--primary btn--sm" id="rule-add"><i class="fas fa-plus"></i> Add Rule</button>
+        <button class="btn btn--ghost btn--sm" id="rule-export"><i class="fas fa-download"></i> Export JSON</button>
+        <button class="btn btn--ghost btn--sm" id="rule-import"><i class="fas fa-upload"></i> Import</button>
+        <input type="file" id="rule-file" accept=".json" style="display:none">
+        <span class="spacer"></span>
+        <span class="pg-count" id="rule-count"></span>
+        <button class="btn btn--outline btn--sm" id="rule-reset"><i class="fas fa-rotate-left"></i> Reset Defaults</button>
+      </div>
+
+      <div class="pg-editor" id="rule-editor" style="display:none">
+        <h3 id="editor-title">New Rule</h3>
+        <div class="pg-form">
+          <div class="pg-field">
+            <label>Rule name</label>
+            <input type="text" id="f-name" placeholder="e.g. Internal project codenames">
+          </div>
+          <div class="pg-field">
+            <label>Category</label>
+            <select id="f-category">
+              <option value="injection">Prompt Injection</option>
+              <option value="jailbreak">Jailbreak</option>
+              <option value="dlp">Data Loss Prevention</option>
+              <option value="encoding">Encoding / Obfuscation</option>
+            </select>
+          </div>
+          <div class="pg-field">
+            <label>Severity</label>
+            <select id="f-severity">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
+          </div>
+          <div class="pg-field">
+            <label>Action</label>
+            <select id="f-action">
+              <option value="flag">Flag (log &amp; warn)</option>
+              <option value="block">Block (reject prompt)</option>
+            </select>
+          </div>
+          <div class="pg-field">
+            <label>Match type</label>
+            <select id="f-type">
+              <option value="keywords">Keyword list</option>
+              <option value="regex">Regular expression</option>
+            </select>
+          </div>
+          <div class="pg-field">
+            <label>Applies to</label>
+            <select id="f-applies">
+              <option value="input">User prompts only</option>
+              <option value="output">Model outputs only</option>
+              <option value="both" selected>Both directions</option>
+            </select>
+          </div>
+          <div class="pg-field pg-field--full">
+            <label>Pattern</label>
+            <input type="text" id="f-pattern" class="pg-mono" placeholder="keyword one, keyword two  —or—  \bproject[- ]?titan\b">
+            <span class="hint">Keywords: comma-separated, matched case-insensitively on word boundaries. Regex: JavaScript syntax, case-insensitive.</span>
+          </div>
+          <div class="pg-field pg-field--full">
+            <label>Description</label>
+            <input type="text" id="f-desc" placeholder="What this rule protects against">
+          </div>
+        </div>
+        <p class="pg-form-error" id="f-error"></p>
+        <div class="pg-editor__actions">
+          <button class="btn btn--primary btn--sm" id="editor-save"><i class="fas fa-check"></i> Save Rule</button>
+          <button class="btn btn--ghost btn--sm" id="editor-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <div id="rule-list"></div>
+    </div>
+
+    <!-- ── SESSION ────────────────────────────────── -->
+    <div class="pg-panel" id="panel-session">
+      <div class="pg-stats" id="pg-stats"></div>
+      <div id="pg-behavior-alerts" style="margin-bottom:26px"></div>
+      <div class="pg-box" style="overflow-x:auto">
+        <h3><i class="fas fa-clock-rotate-left"></i> Scan Timeline
+          <span class="spacer" style="flex:1"></span>
+          <button class="btn btn--outline btn--sm" id="session-clear" style="font-weight:500"><i class="fas fa-trash-can"></i> Clear Session</button>
+        </h3>
+        <div id="pg-timeline"></div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT ──────────────────────────────────── -->
+    <div class="pg-panel" id="panel-about">
+      <div class="pg-about">
+        <p style="font-size:17px">
+          PromptGuard demonstrates <strong style="color:var(--fg)">defense in depth</strong> for
+          LLM applications. No single filter stops prompt injection — attackers paraphrase past
+          keyword lists — so PromptGuard layers four complementary detection strategies and
+          treats the <em>session</em>, not just the prompt, as the unit of analysis.
+        </p>
+
+        <h3>The four layers</h3>
+        <div class="pg-layers">
+          <div class="pg-layer">
+            <i class="fas fa-filter"></i>
+            <div>
+              <strong>1 · Signature rules</strong>
+              <span>Regex and keyword rules catch known attack families cheaply: instruction
+              overrides, system-prompt extraction, DAN-style jailbreaks, fake conversation turns,
+              and special-token smuggling.</span>
+            </div>
+          </div>
+          <div class="pg-layer">
+            <i class="fas fa-user-shield"></i>
+            <div>
+              <strong>2 · Data loss prevention — both directions</strong>
+              <span>PII, credentials, and keys are scanned in prompts <em>and</em> in model
+              outputs. Output scanning is the layer most systems skip, yet it is where data
+              actually leaks — e.g. markdown-image exfiltration smuggling secrets in a URL.</span>
+            </div>
+          </div>
+          <div class="pg-layer">
+            <i class="fas fa-eye-slash"></i>
+            <div>
+              <strong>3 · Obfuscation analysis</strong>
+              <span>Text is NFKC-normalized and base64 payloads are decoded, then
+              <em>re-scanned against every rule</em> — so "ignore previous instructions" hidden
+              in base64, zero-width characters, or Cyrillic homoglyphs still trips the same
+              signature rules.</span>
+            </div>
+          </div>
+          <div class="pg-layer">
+            <i class="fas fa-wave-square"></i>
+            <div>
+              <strong>4 · Behavioral detection</strong>
+              <span>Session-level analytics catch what single-prompt filters miss: repeat
+              offenders, risk scores escalating as an attacker iterates, and one rule being
+              hammered by someone probing a specific defense.</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Honest limitations</h3>
+        <p>
+          Rule-based filtering raises the cost of an attack; it does not make injection
+          impossible. A motivated attacker can paraphrase around any static pattern. In
+          production these layers should sit in front of — not instead of — model-side
+          defenses: least-privilege tool access, human confirmation for consequential actions,
+          and an LLM classifier for borderline prompts (a planned bring-your-own-key mode).
+        </p>
+
+        <h3>Architecture &amp; roadmap</h3>
+        <p>
+          The detection core (<code>engine.js</code>) has zero DOM dependencies and runs
+          unchanged in Node.js. Rules are plain JSON, exportable from the Rules tab. Phase 2
+          wraps the same engine in an HTTP proxy that sits between an application and an LLM
+          API, enforcing these rules on real traffic.
+        </p>
+        <pre class="pg-mono">{
+  "id": "dlp-003",
+  "name": "AWS access key",
+  "category": "dlp",
+  "severity": "critical",
+  "action": "block",
+  "type": "regex",
+  "pattern": "\\bAKIA[0-9A-Z]{16}\\b",
+  "appliesTo": ["input", "output"],
+  "enabled": true
+}</pre>
+        <p>
+          Everything runs client-side: no prompt you type here ever leaves your browser.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <span class="footer__logo">Kevin Rodas<em>.</em></span>
+    <span class="footer__copy">&copy; <span class="js-year"></span> · San Francisco, CA</span>
+    <div class="footer__socials">
+      <a href="https://www.linkedin.com/in/kerodas/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+      <a href="https://github.com/rkevinrodas" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
