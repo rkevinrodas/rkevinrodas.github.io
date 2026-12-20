@@ -1,11 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
-<title>TruffleHog: Scanning Code Repositories for Exposed Secrets · Kevin Rodas</title>
+<title>TruffleHog: Finding Exposed Secrets in Code · Kevin Rodas</title>
 <meta name="description" content="How entropy analysis and verified detectors find hard-coded credentials, API keys and tokens in Git history.">
 <link rel="canonical" href="https://rkevinrodas.github.io/writing/trufflehog.html">
 <meta property="og:type" content="website">
@@ -62,7 +62,7 @@
             that catches what grep misses and validates findings before surfacing them.
           </p>
 
-          
+
           <h2 id="how-it-works">How TruffleHog Works</h2>
 
           <p>
@@ -96,7 +96,7 @@
             matters enormously when triaging at scale.
           </blockquote>
 
-          
+
           <h2 id="installation">Installation</h2>
 
           <p>TruffleHog v3 is distributed as a standalone binary. The cleanest install options:</p>
@@ -118,7 +118,7 @@ go install github.com/trufflesecurity/trufflehog/v3@latest</code></pre>
 
           <pre><code>trufflehog --version</code></pre>
 
-          
+
           <h2 id="basic-usage">Basic Usage</h2>
 
           <p>
@@ -148,7 +148,7 @@ trufflehog git file:///path/to/local/repo --branch main</code></pre>
 # Use this flag to cut noise in large repos
 trufflehog git https://github.com/org/repo --only-verified</code></pre>
 
-          
+
           <h2 id="scanning-sources">Scanning Beyond Git</h2>
 
           <p>
@@ -197,7 +197,7 @@ jobs:
           head: HEAD
           extra_args: --only-verified</code></pre>
 
-          
+
           <h2 id="reading-output">Reading the Output</h2>
 
           <p>
@@ -229,7 +229,7 @@ Repository: https://github.com/org/repo</code></pre>
             repos. Rotate the credential immediately: removing the commit is secondary.
           </blockquote>
 
-          
+
           <h2 id="remediation">Remediation Workflow</h2>
 
           <p>
@@ -255,9 +255,9 @@ git filter-repo --path config/deploy.rb --invert-paths
 # Or replace the literal secret string everywhere in history
 git filter-repo --replace-text expressions.txt
 # expressions.txt format:
-# AKIAIOSFODNN7EXAMPLE==>REDACTED</code></pre>
+# AKIAIOSFODNN7EXAMPLE==&gt;REDACTED</code></pre>
 
-          
+
           <h2 id="blue-team">Blue Team Applications</h2>
 
           <p>
@@ -287,7 +287,7 @@ git filter-repo --replace-text expressions.txt
             review. Combine with alerting to a SIEM or Slack channel for immediate notification.
           </p>
 
-          
+
           <h2 id="conclusion">Final Thoughts</h2>
 
           <p>
